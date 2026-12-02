@@ -18,7 +18,7 @@ class Message
     #[ORM\JoinColumn(nullable: false)]
     private ?Exchange $exchange = null;
 
-    #[ORM\ManyToOne(inversedBy: 'sentMessages')]
+    #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $sender = null;
 

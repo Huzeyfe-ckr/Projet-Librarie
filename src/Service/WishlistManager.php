@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\Book;
 use App\Entity\User;
 use App\Entity\Wishlist;
+use App\Exception\WishlistException;
 use App\Repository\WishlistRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -28,7 +29,7 @@ final class WishlistManager
     public function toggle(User $user, Book $book): bool
     {
         if ($book->getAnnouncement()->getUser()->getId() === $user->getId()) {
-            throw new \DomainException('Tu ne peux pas ajouter ton propre livre à ta wishlist.');
+            throw new WishlistException('Tu ne peux pas ajouter ton propre livre à ta wishlist.');
         }
 
         $item = $this->wishlists->findOneBy(['user' => $user, 'book' => $book]);

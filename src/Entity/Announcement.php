@@ -59,18 +59,11 @@ class Announcement
     #[ORM\OneToMany(targetEntity: Exchange::class, mappedBy: 'announcement')]
     private Collection $exchanges;
 
-    /**
-     * @var Collection<int, Comment>
-     */
-    #[ORM\OneToMany(targetEntity: Comment::class, mappedBy: 'announcement')]
-    private Collection $comments;
-
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->status = AnnouncementStatus::Available;
         $this->exchanges = new ArrayCollection();
-        $this->comments = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -192,47 +185,9 @@ class Announcement
         return $this;
     }
 
-    public function removeExchange(Exchange $exchange): static
-    {
-        if ($this->exchanges->removeElement($exchange)) {
-            // set the owning side to null (unless already changed)
-            if ($exchange->getAnnouncement() === $this) {
-                $exchange->setAnnouncement(null);
-            }
-        }
 
-        return $this;
-    }
 
-    /**
-     * @return Collection<int, Comment>
-     */
-    public function getComments(): Collection
-    {
-        return $this->comments;
-    }
 
-    public function addComment(Comment $comment): static
-    {
-        if (!$this->comments->contains($comment)) {
-            $this->comments->add($comment);
-            $comment->setAnnouncement($this);
-        }
-
-        return $this;
-    }
-
-    public function removeComment(Comment $comment): static
-    {
-        if ($this->comments->removeElement($comment)) {
-            // set the owning side to null (unless already changed)
-            if ($comment->getAnnouncement() === $this) {
-                $comment->setAnnouncement(null);
-            }
-        }
-
-        return $this;
-    }
 
     /**
      * Règle qui dépend de deux champs : une vente a un prix, un don n'en a pas.

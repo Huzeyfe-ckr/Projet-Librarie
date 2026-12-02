@@ -97,8 +97,11 @@ final class AnnouncementPublisher
 
     /**
      * Retire l'annonce du site. Les demandes en attente sont refusées automatiquement.
+     *
+     * Les refus sont faits au nom du vendeur, même quand c'est un admin qui retire l'annonce :
+     * le message apparaît dans la conversation des deux participants, et l'email part bien vers le demandeur.
      */
-    public function deactivate(Announcement $announcement, User $actor): void
+    public function deactivate(Announcement $announcement): void
     {
         if (AnnouncementStatus::Reserved === $announcement->getStatus()) {
             throw new AnnouncementException('Cette annonce est réservée : termine ou annule l\'échange en cours avant de la retirer.');
@@ -106,7 +109,7 @@ final class AnnouncementPublisher
 
         foreach ($announcement->getExchanges() as $exchange) {
             if (ExchangeStatus::Pending === $exchange->getStatus()) {
-                $this->exchangeManager->refuse($exchange, $actor);
+                $this->exchangeManager->refuse($exchange, $announcement->getUser());
             }
         }
 

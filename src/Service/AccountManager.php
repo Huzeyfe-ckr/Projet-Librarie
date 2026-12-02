@@ -79,7 +79,7 @@ final class AccountManager
         // 2. Annonces encore en ligne
         foreach ($this->announcements->findByOwner($user) as $announcement) {
             if (null === $announcement->getInactivatedAt()) {
-                $this->publisher->deactivate($announcement, $user);
+                $this->publisher->deactivate($announcement);
             }
         }
 

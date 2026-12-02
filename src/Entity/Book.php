@@ -52,16 +52,9 @@ class Book
     #[ORM\OrderBy(['pageOrder' => 'ASC'])]
     private Collection $pages;
 
-    /**
-     * @var Collection<int, Wishlist>
-     */
-    #[ORM\OneToMany(targetEntity: Wishlist::class, mappedBy: 'book')]
-    private Collection $wishlistItems;
-
     public function __construct()
     {
         $this->pages = new ArrayCollection();
-        $this->wishlistItems = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -187,47 +180,9 @@ class Book
         return $this;
     }
 
-    public function removePage(BookPage $page): static
-    {
-        if ($this->pages->removeElement($page)) {
-            // set the owning side to null (unless already changed)
-            if ($page->getBook() === $this) {
-                $page->setBook(null);
-            }
-        }
 
-        return $this;
-    }
 
-    /**
-     * @return Collection<int, Wishlist>
-     */
-    public function getWishlistItems(): Collection
-    {
-        return $this->wishlistItems;
-    }
 
-    public function addWishlistItem(Wishlist $wishlistItem): static
-    {
-        if (!$this->wishlistItems->contains($wishlistItem)) {
-            $this->wishlistItems->add($wishlistItem);
-            $wishlistItem->setBook($this);
-        }
-
-        return $this;
-    }
-
-    public function removeWishlistItem(Wishlist $wishlistItem): static
-    {
-        if ($this->wishlistItems->removeElement($wishlistItem)) {
-            // set the owning side to null (unless already changed)
-            if ($wishlistItem->getBook() === $this) {
-                $wishlistItem->setBook(null);
-            }
-        }
-
-        return $this;
-    }
 
     public function __toString(): string
     {

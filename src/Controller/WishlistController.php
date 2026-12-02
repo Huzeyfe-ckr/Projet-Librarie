@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Book;
 use App\Entity\User;
+use App\Exception\WishlistException;
 use App\Repository\BookRepository;
 use App\Repository\WishlistRepository;
 use App\Service\WishlistManager;
@@ -52,7 +53,7 @@ class WishlistController extends AbstractController
             $this->addFlash('success', $added
                 ? \sprintf('« %s » a été ajouté à ta wishlist.', $book->getTitle())
                 : \sprintf('« %s » a été retiré de ta wishlist.', $book->getTitle()));
-        } catch (\DomainException $e) {
+        } catch (WishlistException $e) {
             $this->addFlash('error', $e->getMessage());
         }
 

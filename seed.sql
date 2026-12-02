@@ -66,7 +66,7 @@ INSERT INTO `announcement` (`id`, `title`, `description`, `type`, `price`, `stat
 (11, 'Naruto T1', 'Couverture légèrement abîmée.', 'donation', NULL, 'available', NULL, '2026-10-09 20:32:00', 13),
 (12, 'Livres jeunesse', 'Pour les enfants de 7 à 12 ans.', 'donation', NULL, 'available', NULL, '2026-10-11 16:27:00', 14),
 (13, 'BD Astérix et Tintin', 'Albums cartonnés.', 'sale', 9.00, 'available', NULL, '2026-09-21 01:16:00', 2),
-(14, 'Essais', 'Sapiens et L''Art de la guerre.', 'sale', 11.00, 'cancelled', '2026-10-01 19:44:00', '2026-09-22 17:07:00', 3),
+(14, 'Essais', 'Sapiens et L''Art de la guerre.', 'sale', 11.00, 'available', '2026-10-01 19:44:00', '2026-09-22 17:07:00', 3),
 (15, 'Agatha Christie x2', 'Deux enquêtes d''Hercule Poirot.', 'sale', 5.00, 'available', NULL, '2026-09-23 13:32:00', 18),
 (16, 'Polars modernes', 'Millénium et Harry Quebert, très bons page-turners.', 'sale', 9.50, 'reserved', NULL, '2026-09-21 04:58:00', 19),
 (17, 'Livres de cours MMI', 'Dev web et design, utilisés en BUT MMI.', 'sale', 25.00, 'completed', NULL, '2026-09-08 14:37:00', 20);

@@ -131,7 +131,6 @@ class AnnouncementController extends AbstractController
         Announcement $announcement,
         Request $request,
         AnnouncementPublisher $publisher,
-        #[CurrentUser] User $user,
     ): Response {
         $this->denyAccessUnlessGranted(AnnouncementVoter::DEACTIVATE, $announcement, 'Tu ne peux pas retirer cette annonce.');
 
@@ -142,7 +141,7 @@ class AnnouncementController extends AbstractController
         }
 
         try {
-            $publisher->deactivate($announcement, $user);
+            $publisher->deactivate($announcement);
             $this->addFlash('success', 'Ton annonce a été retirée du site. Les demandes en attente ont été refusées.');
         } catch (AnnouncementException $e) {
             $this->addFlash('error', $e->getMessage());

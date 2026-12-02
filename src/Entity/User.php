@@ -3,8 +3,6 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -62,38 +60,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $deletedAt = null;
 
-    /**
-     * @var Collection<int, Exchange>
-     */
-    #[ORM\OneToMany(targetEntity: Exchange::class, mappedBy: 'requester')]
-    private Collection $exchanges;
-
-    /**
-     * @var Collection<int, Message>
-     */
-    #[ORM\OneToMany(targetEntity: Message::class, mappedBy: 'sender')]
-    private Collection $sentMessages;
-
-    /**
-     * @var Collection<int, Comment>
-     */
-    #[ORM\OneToMany(targetEntity: Comment::class, mappedBy: 'user')]
-    private Collection $comments;
-
-    /**
-     * @var Collection<int, Wishlist>
-     */
-    #[ORM\OneToMany(targetEntity: Wishlist::class, mappedBy: 'user')]
-    private Collection $wishlistItems;
+    // Pas de collections inverses (échanges, messages, avis, wishlist) : elles n'étaient jamais lues.
+    // On passe par les repositories (ExchangeRepository::findForUser()…), qui filtrent les lignes désactivées.
 
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->isVerified = false;
-        $this->exchanges = new ArrayCollection();
-        $this->sentMessages = new ArrayCollection();
-        $this->comments = new ArrayCollection();
-        $this->wishlistItems = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -200,13 +173,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
-    {
-        $this->createdAt = $createdAt;
-
-        return $this;
-    }
-
     public function getCguValidatedAt(): ?\DateTimeImmutable
     {
         return $this->cguValidatedAt;
@@ -251,122 +217,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setDeletedAt(?\DateTimeImmutable $deletedAt): static
     {
         $this->deletedAt = $deletedAt;
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Exchange>
-     */
-    public function getExchanges(): Collection
-    {
-        return $this->exchanges;
-    }
-
-    public function addExchange(Exchange $exchange): static
-    {
-        if (!$this->exchanges->contains($exchange)) {
-            $this->exchanges->add($exchange);
-            $exchange->setRequester($this);
-        }
-
-        return $this;
-    }
-
-    public function removeExchange(Exchange $exchange): static
-    {
-        if ($this->exchanges->removeElement($exchange)) {
-            if ($exchange->getRequester() === $this) {
-                $exchange->setRequester(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Message>
-     */
-    public function getSentMessages(): Collection
-    {
-        return $this->sentMessages;
-    }
-
-    public function addSentMessage(Message $sentMessage): static
-    {
-        if (!$this->sentMessages->contains($sentMessage)) {
-            $this->sentMessages->add($sentMessage);
-            $sentMessage->setSender($this);
-        }
-
-        return $this;
-    }
-
-    public function removeSentMessage(Message $sentMessage): static
-    {
-        if ($this->sentMessages->removeElement($sentMessage)) {
-            if ($sentMessage->getSender() === $this) {
-                $sentMessage->setSender(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Comment>
-     */
-    public function getComments(): Collection
-    {
-        return $this->comments;
-    }
-
-    public function addComment(Comment $comment): static
-    {
-        if (!$this->comments->contains($comment)) {
-            $this->comments->add($comment);
-            $comment->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeComment(Comment $comment): static
-    {
-        if ($this->comments->removeElement($comment)) {
-            if ($comment->getUser() === $this) {
-                $comment->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Wishlist>
-     */
-    public function getWishlistItems(): Collection
-    {
-        return $this->wishlistItems;
-    }
-
-    public function addWishlistItem(Wishlist $wishlistItem): static
-    {
-        if (!$this->wishlistItems->contains($wishlistItem)) {
-            $this->wishlistItems->add($wishlistItem);
-            $wishlistItem->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeWishlistItem(Wishlist $wishlistItem): static
-    {
-        if ($this->wishlistItems->removeElement($wishlistItem)) {
-            if ($wishlistItem->getUser() === $this) {
-                $wishlistItem->setUser(null);
-            }
-        }
 
         return $this;
     }

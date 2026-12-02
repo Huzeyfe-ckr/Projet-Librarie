@@ -24,7 +24,7 @@ class Exchange
     #[ORM\JoinColumn(nullable: false)]
     private ?Announcement $announcement = null;
 
-    #[ORM\ManyToOne(inversedBy: 'exchanges')]
+    #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $requester = null;
 
@@ -96,12 +96,6 @@ class Exchange
         return $this->initiatedAt;
     }
 
-    public function setInitiatedAt(\DateTimeImmutable $initiatedAt): static
-    {
-        $this->initiatedAt = $initiatedAt;
-
-        return $this;
-    }
 
     public function getCompletedAt(): ?\DateTimeImmutable
     {
@@ -133,15 +127,4 @@ class Exchange
         return $this;
     }
 
-    public function removeMessage(Message $message): static
-    {
-        if ($this->messages->removeElement($message)) {
-            // set the owning side to null (unless already changed)
-            if ($message->getExchange() === $this) {
-                $message->setExchange(null);
-            }
-        }
-
-        return $this;
-    }
 }

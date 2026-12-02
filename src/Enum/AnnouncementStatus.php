@@ -11,7 +11,6 @@ enum AnnouncementStatus: string implements TranslatableInterface
     case Available = 'available';
     case Reserved = 'reserved';
     case Completed = 'completed';
-    case Cancelled = 'cancelled';
 
     public function label(): string
     {
@@ -19,7 +18,6 @@ enum AnnouncementStatus: string implements TranslatableInterface
             self::Available => 'Disponible',
             self::Reserved => 'Réservé',
             self::Completed => 'Terminé',
-            self::Cancelled => 'Annulé',
         };
     }
 
@@ -30,7 +28,6 @@ enum AnnouncementStatus: string implements TranslatableInterface
             self::Available => 'green',
             self::Reserved => 'ochre',
             self::Completed => 'slate',
-            self::Cancelled => 'danger',
         };
     }
 }
