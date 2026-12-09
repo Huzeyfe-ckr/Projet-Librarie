@@ -96,7 +96,6 @@ class Exchange
         return $this->initiatedAt;
     }
 
-
     public function getCompletedAt(): ?\DateTimeImmutable
     {
         return $this->completedAt;
@@ -126,5 +125,4 @@ class Exchange
 
         return $this;
     }
-
 }

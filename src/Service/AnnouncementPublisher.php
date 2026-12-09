@@ -10,6 +10,7 @@ use App\Enum\AnnouncementType;
 use App\Enum\ExchangeStatus;
 use App\Exception\AnnouncementException;
 use App\Repository\BookRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -100,21 +101,29 @@ final class AnnouncementPublisher
      *
      * Les refus sont faits au nom du vendeur, même quand c'est un admin qui retire l'annonce :
      * le message apparaît dans la conversation des deux participants, et l'email part bien vers le demandeur.
+     *
+     * L'annonce est verrouillée (comme dans ExchangeManager) avant de tester son statut : sans ça, une acceptation
+     * simultanée pourrait la réserver entre le test et le retrait. Une fois retirée, accept() la refuse.
      */
     public function deactivate(Announcement $announcement): void
     {
-        if (AnnouncementStatus::Reserved === $announcement->getStatus()) {
-            throw new AnnouncementException('Cette annonce est réservée : termine ou annule l\'échange en cours avant de la retirer.');
-        }
+        $this->em->wrapInTransaction(function () use ($announcement): void {
+            // Relit l'annonce en base et la verrouille jusqu'au commit
+            $this->em->refresh($announcement, LockMode::PESSIMISTIC_WRITE);
 
+            if (AnnouncementStatus::Reserved === $announcement->getStatus()) {
+                throw new AnnouncementException('Cette annonce est réservée : termine ou annule l\'échange en cours avant de la retirer.');
+            }
+
+            $announcement->setInactivatedAt(new \DateTimeImmutable());
+        });
+
+        // Après le commit : chaque refus a sa propre transaction et envoie un email
         foreach ($announcement->getExchanges() as $exchange) {
             if (ExchangeStatus::Pending === $exchange->getStatus()) {
                 $this->exchangeManager->refuse($exchange, $announcement->getUser());
             }
         }
-
-        $announcement->setInactivatedAt(new \DateTimeImmutable());
-        $this->em->flush();
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Announcement;
 use App\Exception\AnnouncementException;
+use App\Exception\ExchangeException;
 use App\Service\AnnouncementPublisher;
 use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
@@ -72,7 +73,7 @@ class AnnouncementCrudController extends AbstractCrudController
         if ($deactivate) {
             try {
                 $this->publisher->deactivate($entityInstance);
-            } catch (AnnouncementException $e) {
+            } catch (AnnouncementException|ExchangeException $e) {
                 $this->addFlash('danger', $e->getMessage());
             }
         }

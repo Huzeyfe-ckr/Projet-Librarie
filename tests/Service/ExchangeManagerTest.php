@@ -142,6 +142,29 @@ final class ExchangeManagerTest extends KernelTestCase
         self::assertSame(ExchangeStatus::Pending, $second->getStatus(), 'B reste en attente : rien n\'a été enregistré');
     }
 
+    /**
+     * L'annonce a été retirée (par l'admin ou le vendeur) pendant que la demande était affichée :
+     * accept() la relit sous verrou et refuse de la réserver.
+     */
+    public function testCannotAcceptOnDeactivatedAnnouncement(): void
+    {
+        $announcement = AnnouncementFactory::createOne();
+        $exchange = ExchangeFactory::createOne(['announcement' => $announcement]);
+
+        // Simule le retrait fait par une autre requête, directement en base
+        self::getContainer()->get('doctrine')->getConnection()
+            ->update('announcement', ['inactivated_at' => (new \DateTimeImmutable())->format('Y-m-d H:i:s')], ['id' => $announcement->getId()]);
+
+        try {
+            $this->manager->accept($exchange, $announcement->getUser());
+            self::fail('Une annonce retirée ne doit pas pouvoir être réservée.');
+        } catch (ExchangeException) {
+        }
+
+        self::assertSame(AnnouncementStatus::Available, $announcement->getStatus());
+        self::assertSame(ExchangeStatus::Pending, $exchange->getStatus());
+    }
+
     public function testCannotSendMessageInClosedExchange(): void
     {
         $exchange = ExchangeFactory::createOne(['status' => ExchangeStatus::Refused]);

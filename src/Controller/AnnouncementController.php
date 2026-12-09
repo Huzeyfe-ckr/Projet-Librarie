@@ -7,6 +7,7 @@ use App\Entity\Book;
 use App\Entity\User;
 use App\Enum\BookCondition;
 use App\Exception\AnnouncementException;
+use App\Exception\ExchangeException;
 use App\Form\BookPublicationType;
 use App\Model\AnnouncementSearch;
 use App\Repository\AnnouncementRepository;
@@ -143,7 +144,7 @@ class AnnouncementController extends AbstractController
         try {
             $publisher->deactivate($announcement);
             $this->addFlash('success', 'Ton annonce a été retirée du site. Les demandes en attente ont été refusées.');
-        } catch (AnnouncementException $e) {
+        } catch (AnnouncementException|ExchangeException $e) {
             $this->addFlash('error', $e->getMessage());
 
             return $this->redirectToRoute('announcement_show', ['id' => $announcement->getId()]);

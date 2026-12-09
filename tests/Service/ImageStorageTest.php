@@ -67,7 +67,7 @@ final class ImageStorageTest extends TestCase
         file_put_contents($secret, 'ne pas supprimer');
 
         try {
-            $this->storage->delete($url !== null ? str_replace('SECRET', basename($secret), $url) : null);
+            $this->storage->delete(null !== $url ? str_replace('SECRET', basename($secret), $url) : null);
 
             self::assertFileExists($secret);
         } finally {

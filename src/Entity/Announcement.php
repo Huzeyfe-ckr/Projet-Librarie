@@ -185,13 +185,9 @@ class Announcement
         return $this;
     }
 
-
-
-
-
     /**
      * Règle qui dépend de deux champs : une vente a un prix, un don n'en a pas.
-     * (La même règle existe dans BookPublicationType pour le formulaire du site.)
+     * (La même règle existe dans BookPublicationType pour le formulaire du site.).
      */
     #[Assert\Callback]
     public function validatePrice(ExecutionContextInterface $context): void

@@ -102,6 +102,10 @@ final class ExchangeManager
             $this->assertStatus($exchange, [ExchangeStatus::Pending], 'Seule une demande en attente peut être acceptée.');
 
             $announcement = $exchange->getAnnouncement();
+            // Testé après le verrou de transition() : une annonce retirée entre-temps ne peut plus être réservée
+            if (null !== $announcement->getInactivatedAt()) {
+                throw new ExchangeException('Cette annonce a été retirée du site.');
+            }
             if (AnnouncementStatus::Available !== $announcement->getStatus()) {
                 throw new ExchangeException('Cette annonce est déjà réservée pour un autre échange.');
             }
