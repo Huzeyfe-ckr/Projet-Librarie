@@ -7,6 +7,12 @@ if [ "$1" = 'frankenphp' ] || [ "$1" = 'php' ] || [ "$1" = 'bin/console' ]; then
 		composer install --prefer-dist --no-progress --no-interaction
 	fi
 
+	# APP_SECRET est vide dans le .env versionné : en dev, on en génère un dans .env.local (ignoré par Git)
+	if [ -z "$APP_SECRET" ] && [ ! -f .env.local.php ] && ! grep -qs '^APP_SECRET=.' .env.local; then
+		echo "APP_SECRET=$(php -r 'echo bin2hex(random_bytes(16));')" >> .env.local
+		echo 'APP_SECRET généré dans .env.local'
+	fi
+
 	# Display information about the current project
 	# Or about an error in project initialization
 	php bin/console -V

@@ -109,17 +109,24 @@ class AnnouncementRepository extends ServiceEntityRepository
 
         if ('' !== $search->term) {
             // Le mot peut se trouver dans l'annonce ou dans l'un de ses livres (titre, auteur, ISBN)
-            $qb->andWhere('a.title LIKE :term OR a.description LIKE :term OR EXISTS('.$this->activeBookDql('bt', 'bt.title LIKE :term OR bt.author LIKE :term OR bt.isbn LIKE :term').')')
+            $qb->andWhere($qb->expr()->orX(
+                'a.title LIKE :term',
+                'a.description LIKE :term',
+                $qb->expr()->exists($this->activeBookSubquery('bt', 'bt.title LIKE :term OR bt.author LIKE :term OR bt.isbn LIKE :term')),
+            ))
+                // La valeur saisie passe uniquement par un paramètre lié : jamais dans le texte de la requête
                 ->setParameter('term', '%'.$search->term.'%');
         }
         if (null !== $search->type) {
             $qb->andWhere('a.type = :type')->setParameter('type', $search->type);
         }
         if (null !== $search->genre) {
-            $qb->andWhere('EXISTS('.$this->activeBookDql('bg', 'bg.genre = :genre').')')->setParameter('genre', $search->genre);
+            $qb->andWhere($qb->expr()->exists($this->activeBookSubquery('bg', 'bg.genre = :genre')))
+                ->setParameter('genre', $search->genre);
         }
         if (null !== $search->condition) {
-            $qb->andWhere('EXISTS('.$this->activeBookDql('bc', 'bc.bookCondition = :condition').')')->setParameter('condition', $search->condition);
+            $qb->andWhere($qb->expr()->exists($this->activeBookSubquery('bc', 'bc.bookCondition = :condition')))
+                ->setParameter('condition', $search->condition);
         }
         if (null !== $search->maxPrice) {
             // un don (prix NULL) est gratuit : il passe toujours le filtre
@@ -142,15 +149,18 @@ class AnnouncementRepository extends ServiceEntityRepository
 
     /**
      * Sous-requête « un livre actif de cette annonce vérifie la condition », pour un EXISTS(...).
+     * Construite avec le QueryBuilder : $condition est toujours un texte écrit dans le code (jamais une saisie),
+     * les valeurs sont passées en paramètres liés (:term, :genre…) sur la requête principale.
      */
-    private function activeBookDql(string $alias, string $condition): string
+    private function activeBookSubquery(string $alias, string $condition): string
     {
-        return \sprintf(
-            'SELECT 1 FROM %s %2$s WHERE %2$s.announcement = a AND %2$s.inactivatedAt IS NULL AND (%3$s)',
-            Book::class,
-            $alias,
-            $condition,
-        );
+        return $this->getEntityManager()->createQueryBuilder()
+            ->select('1')
+            ->from(Book::class, $alias)
+            ->where($alias.'.announcement = a')
+            ->andWhere($alias.'.inactivatedAt IS NULL')
+            ->andWhere($condition)
+            ->getDQL();
     }
 
     /**

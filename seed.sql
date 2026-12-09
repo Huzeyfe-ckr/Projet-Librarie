@@ -1,4 +1,5 @@
 -- Jeu de données de test (volumineux) pour la base `app`
+-- ⚠️ DÉVELOPPEMENT UNIQUEMENT : ne jamais importer en production (comptes connus, dont un admin).
 -- Mot de passe de tous les utilisateurs : password
 -- Comptes : admin@bookswap.test (ROLE_ADMIN), alice@bookswap.test, bob@bookswap.test, ...
 -- Compatible avec les 3 migrations (dont reset_password_request). Import : phpMyAdmin > base « app » > Importer.

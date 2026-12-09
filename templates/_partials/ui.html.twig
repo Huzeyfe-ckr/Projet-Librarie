@@ -130,7 +130,8 @@
 {% endmacro %}
 
 {# Attributs à poser sur un <form> pour demander une confirmation avant l'envoi (contrôleur Stimulus « confirm »).
-   Usage : <form method="post" … {{ ui.confirm('Retirer cette annonce ?', 'Retirer') }}> #}
+   Usage : ajouter {{ ui.confirm('Retirer cette annonce ?', 'Retirer') }} dans la balise d'ouverture du formulaire
+   (le formulaire garde son propre champ _token CSRF). #}
 {% macro confirm(message, button = 'Confirmer') -%}
     data-controller="confirm" data-action="confirm#ask" data-confirm-message-value="{{ message|e('html_attr') }}" data-confirm-button-value="{{ button|e('html_attr') }}"
 {%- endmacro %}
