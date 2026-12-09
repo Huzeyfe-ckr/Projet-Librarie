@@ -176,14 +176,10 @@ Voir la [section 2](#2-docker-et-serveur-web-frankenphp).
 **Sert à :** dire légalement ce qu'on a le droit de faire avec le code du template de départ. Ton projet est parti de ce template.
 
 ### `README.md`
-**Contient** le README d'origine du template Symfony Docker (installation, fonctionnalités, liens vers `docs/`), suivi du titre « Projet-Librarie ».
-**Sert à :** la page d'accueil du dépôt sur GitHub.
+**Contient** la présentation de BookShare : fonctionnalités, stack, installation, comptes de démonstration, configuration (`.env` / `.env.local`), tests et organisation du code.
+**Sert à :** la page d'accueil du dépôt sur GitHub, et le guide d'installation pour quelqu'un qui clone le projet.
 
-### `seed.sql`
-**Contient** un script SQL qui **vide** toutes les tables (avec des `DELETE`, des tables enfants vers les tables parentes pour respecter les clés étrangères), puis les **remplit** avec un gros jeu de données : utilisateurs, annonces, livres, commentaires, échanges, messages, wishlist. Tous les comptes ont le mot de passe `password`.
-**Sert à :** l'importer dans phpMyAdmin (base `app`, puis Importer) pour avoir une application remplie sans rien saisir à la main. C'est l'alternative SQL à `AppStory` ([section 15](#15-srcfactory-srcstory-et-tests--données-de-test-et-tests-automatiques)).
-
-### `CHECKLIST.md`, `REVISION_ORAL.md`, `..Readme/README_V1.md`
+### `CHECKLIST.md`, `REVISION_ORAL.md`, `docs/journal-mise-en-place.md`
 Voir la [section 16](#16-docs-et-documents-du-projet).
 
 ### `translations/.gitignore`
@@ -748,6 +744,14 @@ Ce formulaire n'est lié à aucune entité : il produit un **tableau** de donné
 ### `src/Form/ExchangeMessageType.php`
 **Contient** `content` : obligatoire, 2000 caractères maximum.
 **Sert à :** le champ d'envoi de message dans la conversation d'un échange.
+
+### `src/Form/CommentType.php`
+**Contient** `content` : obligatoire, 3 à 1000 caractères (espaces retirés autour), avec un message d'erreur unique et un message CSRF en français.
+**Sert à :** le formulaire d'avis sous une annonce. Affiché par `AnnouncementController::show()`, traité par `CommentController::add()` : le composant Form vérifie le jeton CSRF et les contraintes.
+
+### `src/Form/ExchangeRequestType.php`
+**Contient** `message` : facultatif, 2000 caractères maximum.
+**Sert à :** le petit mot envoyé avec une demande d'échange. Affiché sur la page de l'annonce, traité par `ExchangeController::request()`.
 
 ### `src/Form/ResetPasswordRequestFormType.php`
 **Contient** `email` : obligatoire et au format email.
@@ -1362,7 +1366,7 @@ Si `<dialog>` n'est pas supporté par le navigateur, il utilise `window.confirm(
 - `build()` crée les comptes (admin, deux comptes non vérifiés et un compte désactivé, pour tester ces cas), les annonces et leurs livres, des commentaires, des échanges et des wishlists ;
 - les échanges passent par **le vrai `ExchangeManager`** (`request`, `sendMessage`, `accept`, `complete`) : les statuts sont donc toujours cohérents avec les vraies règles de l'app.
 
-**Sert à :** `docker compose exec php bin/console foundry:load-fixtures main` remplit la base de dev. Tous les comptes ont le mot de passe `password`. C'est l'alternative PHP à `seed.sql`.
+**Sert à :** `docker compose exec php bin/console foundry:load-fixtures main` remplit la base de dev. Tous les comptes ont le mot de passe `password`. Le chargement est impossible en production : Foundry n'est activé qu'en `dev` et `test` (`config/bundles.php`).
 
 ### Les tests (`tests/`)
 
@@ -1502,9 +1506,9 @@ Il vérifie aussi que les filtres restent remplis dans le formulaire après la r
 **Contient** la checklist d'amélioration du projet : les corrections prioritaires 🔴, la qualité du code 🟠, les itérations (nouvelles fonctionnalités) 🟢, le design 🎨, les tests 🧪 et l'ordre conseillé. Les éléments faits sont cochés.
 **Sert à :** suivre ce qui a été fait et ce qui reste à faire (par exemple : messages non lus, pages légales, PHPStan).
 
-### `..Readme/README_V1.md`
+### `docs/journal-mise-en-place.md`
 **Contient** ton **journal de mise en place** : où lancer les commandes, base de données et migrations, correction des `UniqueConstraint`, authentification et inscription, comment donner le rôle admin à son compte, le Symfony Profiler…
-**Sert à :** garder une trace des étapes et des commandes utilisées au début du projet. Le dossier a un nom inhabituel (`..Readme`), ce qui le place en tête de liste.
+**Sert à :** garder une trace des étapes et des commandes utilisées au début du projet.
 
 ### `DOCUMENTATION_FICHIERS.md`
 **Contient** ce document : l'explication de chaque fichier du dépôt.

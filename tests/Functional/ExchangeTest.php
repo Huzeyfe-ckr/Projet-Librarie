@@ -43,7 +43,7 @@ final class ExchangeTest extends WebTestCase
         $this->client->loginUser($this->buyer);
         $crawler = $this->client->request('GET', '/announcements/'.$this->announcement->getId());
 
-        $this->client->submit($crawler->selectButton('Demander ce livre')->form(['message' => 'Bonjour !']));
+        $this->client->submit($crawler->selectButton('Demander ce livre')->form(['exchange_request[message]' => 'Bonjour !']));
 
         $exchange = ExchangeFactory::repository()->findOneBy(['announcement' => $this->announcement, 'requester' => $this->buyer]);
         self::assertNotNull($exchange);

@@ -6,6 +6,7 @@ use App\Entity\Exchange;
 use App\Entity\User;
 use App\Exception\ExchangeException;
 use App\Form\ExchangeMessageType;
+use App\Form\ExchangeRequestType;
 use App\Repository\AnnouncementRepository;
 use App\Repository\BookRepository;
 use App\Repository\ExchangeRepository;
@@ -59,8 +60,12 @@ class ExchangeController extends AbstractController
 
         $back = $this->redirectToRoute('announcement_show', ['id' => $id]);
 
-        if (!$this->isCsrfTokenValid('exchange_request_'.$id, $request->request->getString('_token'))) {
-            $this->addFlash('error', 'Session expirée, réessaie.');
+        // Le composant Form vérifie le jeton CSRF et la longueur du message (ExchangeRequestType)
+        $form = $this->createForm(ExchangeRequestType::class);
+        $form->handleRequest($request);
+
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            $this->addFlash('error', $form->isSubmitted() ? $form->getErrors(true)->current()->getMessage() : 'Session expirée, réessaie.');
 
             return $back;
         }
@@ -79,12 +84,7 @@ class ExchangeController extends AbstractController
             return $this->redirectToRoute('exchange_show', ['id' => $existing->getId()]);
         }
 
-        $text = $request->request->getString('message');
-        if (mb_strlen($text) > 2000) {
-            $this->addFlash('error', 'Ton message est trop long (2000 caractères maximum).');
-
-            return $back;
-        }
+        $text = (string) $form->get('message')->getData();
 
         try {
             $exchange = $this->exchangeManager->request($announcement, $user, $text);

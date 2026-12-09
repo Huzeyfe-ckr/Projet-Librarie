@@ -74,7 +74,7 @@ Par **autowiring** (`config/services.yaml`, `autowire: true`) : il suffit de typ
 
 ### 8. Comment lancer le projet et quels sont les comptes de test ?
 - `docker compose up -d` → site sur `https://localhost`, admin sur `/admin`, emails sur `http://localhost:8025` (Mailpit), phpMyAdmin sur `http://localhost:8080`.
-- Données de démo : `bin/console foundry:load-fixtures main` (fichier `src/Story/AppStory.php`) ou import de `seed.sql`.
+- Données de démo : `bin/console foundry:load-fixtures main` (fichier `src/Story/AppStory.php`), disponible seulement en dev et en test.
 - Comptes : `admin@bookswap.test` (admin), `alice@…`, `bob@…` — mot de passe `password`.
 
 ---

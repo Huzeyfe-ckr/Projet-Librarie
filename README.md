@@ -1,65 +1,86 @@
-# Symfony Docker
+# BookShare
 
-A [Docker](https://www.docker.com/)-based installer and runtime for the [Symfony](https://symfony.com) web framework,
-with [FrankenPHP](https://frankenphp.dev) and [Caddy](https://caddyserver.com/) inside!
+Site où les membres **donnent ou vendent leurs livres d'occasion**, seuls ou en pack, avec photos et état.
+Les autres cherchent par titre, auteur, genre, état ou prix maximal, ajoutent des livres à leur wishlist et
+envoient une demande d'échange, suivie dans une conversation jusqu'à la remise du livre.
 
-Coding-agents ready: ships with a [Dev Container](https://containers.dev/) and a [one-page guide](docs/agents.md)
-to run [OpenCode](https://opencode.ai), [Claude Code](https://claude.ai/claude-code), or any AI coding assistant,
-against a local or a remote model, with an optional network sandbox.
+Projet réalisé dans le cadre de la ressource R5.DWeb-DI.06 (BUT MMI 3).
 
-![CI](https://github.com/dunglas/symfony-docker/workflows/CI/badge.svg)
+## Fonctionnalités
 
-## Getting Started
+- **Annonces** de don ou de vente, pour un livre seul ou un pack (jusqu'à 5 photos par livre)
+- **Recherche** paginée : texte libre, genre, état, prix maximal, annonces disponibles, tri
+- **Échanges** : demande, conversation, accepter / refuser / terminer / annuler, emails à chaque étape
+- **Wishlist**, **avis** sous les annonces, **profil public**
+- **Compte** : inscription avec confirmation par email, mot de passe oublié, modification du profil,
+  suppression du compte (anonymisation)
+- **Administration** EasyAdmin (`/admin`) : modération par désactivation, sans suppression
 
-1. If not already done, [install Docker Compose](https://docs.docker.com/compose/install/) (v2.10+)
-2. Run `docker compose build --pull --no-cache` to build fresh images
-3. Run `docker compose up --wait` to set up and start a fresh Symfony project
-4. Open `https://localhost` in your favorite web browser and [accept the auto-generated TLS certificate](https://stackoverflow.com/a/15076602/1352334)
-5. Run `docker compose down --remove-orphans` to stop the Docker containers.
+## Stack
 
-## Features
+Symfony 8.1 · PHP 8.5 · FrankenPHP (mode worker) · MySQL 8 · Doctrine ORM · Twig · AssetMapper + Stimulus ·
+EasyAdmin 5 · PHPUnit + Foundry. Le tout tourne dans Docker (base : le gabarit [Symfony Docker](https://github.com/dunglas/symfony-docker)).
 
-- Production, development and CI ready
-- Just 1 service by default
-- Super-readable configuration
-- Blazing-fast performance thanks to [the worker mode of FrankenPHP](https://frankenphp.dev/docs/worker/)
-- [Installation of extra Docker Compose services](docs/extra-services.md) with Symfony Flex
-- Automatic HTTPS (in dev and prod)
-- HTTP/3 and [Early Hints](https://symfony.com/blog/new-in-symfony-6-3-early-hints) support
-- Real-time messaging thanks to a built-in [Mercure hub](https://symfony.com/doc/current/mercure.html)
-- [Vulcain](https://vulcain.rocks) support
-- Native [XDebug](docs/xdebug.md) integration
-- [Hot Reloading](https://frankenphp.dev/docs/hot-reload/)
-- [Dev Container](https://containers.dev/) support
-- [AI coding agents](docs/agents.md) with an optional network sandbox
-- Rootless, slim production image
+## Installation
 
-**Enjoy!**
+Prérequis : Docker Compose v2.10 ou plus.
 
-## Docs
+```bash
+docker compose build --pull
+docker compose up --wait
+```
 
-1. [Options available](docs/options.md)
-2. [Using Symfony Docker with an existing project](docs/existing-project.md)
-3. [Support for extra services](docs/extra-services.md)
-4. [Deploying in production](docs/production.md)
-5. [Debugging with Xdebug](docs/xdebug.md)
-6. [TLS Certificates](docs/tls.md)
-7. [Using MySQL instead of PostgreSQL](docs/mysql.md)
-8. [Using Alpine Linux instead of Debian](docs/alpine.md)
-9. [Using a Makefile](docs/makefile.md)
-10. [Updating the template](docs/updating.md)
-11. [Troubleshooting](docs/troubleshooting.md)
-12. [Using AI coding agents](docs/agents.md)
+Au premier démarrage, le conteneur installe les dépendances, applique les migrations et génère un `APP_SECRET`
+dans `.env.local` (fichier non versionné).
 
-## License
+Remplir la base avec les données de démonstration (disponible seulement en dev et en test) :
 
-Symfony Docker is available under the MIT License.
+```bash
+docker compose exec php bin/console foundry:load-fixtures main
+```
 
-## Credits
+| Service | Adresse |
+|---|---|
+| Site | https://localhost (accepter le certificat local) |
+| Administration | https://localhost/admin |
+| Emails envoyés (Mailpit) | http://localhost:8025 |
+| phpMyAdmin | http://localhost:8080 |
 
-Created by [Kévin Dunglas](https://dunglas.dev), co-maintained by [Maxime Helias](https://twitter.com/maxhelias) and sponsored by [Les-Tilleuls.coop](https://les-tilleuls.coop).
-=======
-# Projet-Librarie
-Projet de librarie via docker symfony
->>>>>>> 9a02ed0a734606b79eac415ded6115d8cfa4744f
-# Projet-Librarie
+### Comptes de démonstration
+
+Créés par `src/Story/AppStory.php`, uniquement en développement. Mot de passe de tous les comptes : `password`.
+
+- `admin@bookswap.test` : administrateur
+- `alice@bookswap.test`, `bob@bookswap.test`… : membres
+
+### Configuration
+
+Les valeurs versionnées dans `.env` sont des valeurs **génériques de développement** (`!ChangeMe!`).
+Les vraies valeurs se mettent dans `.env.local`, qui n'est pas versionné. En production, `APP_SECRET`
+et les identifiants de base sont fournis par l'environnement (`compose.prod.yaml`).
+
+## Tests et qualité
+
+```bash
+docker compose exec php bin/phpunit                    # tests (base SQLite jetable)
+docker compose exec php vendor/bin/php-cs-fixer check  # style du code
+```
+
+La CI GitHub Actions lance aussi les lints Symfony (YAML, Twig, conteneur), les migrations et la validation du schéma.
+
+## Organisation du code
+
+| Dossier | Rôle |
+|---|---|
+| `src/Controller` | Pages du site et administration (`Admin/`) |
+| `src/Entity`, `src/Enum` | Modèle de données et statuts |
+| `src/Repository` | Requêtes (recherche, listes filtrées) |
+| `src/Service` | Logique métier : `AnnouncementPublisher`, `ExchangeManager`, `AccountManager`… |
+| `src/Security/Voter` | Droits sur les annonces et les échanges |
+| `src/Form` | Formulaires et leurs contraintes |
+| `templates`, `assets` | Vues Twig, CSS et contrôleurs Stimulus |
+| `tests` | Tests unitaires, de service et fonctionnels |
+
+Documentation détaillée : [DOCUMENTATION_FICHIERS.md](DOCUMENTATION_FICHIERS.md) (rôle de chaque fichier) et
+[docs/journal-mise-en-place.md](docs/journal-mise-en-place.md) (journal du début du projet).
+Les autres fichiers de `docs/` viennent du gabarit Symfony Docker (déploiement, TLS, Xdebug…).

@@ -84,14 +84,13 @@
                         </p>
                         <a href="{{ path('exchange_show', {id: myExchange.id}) }}" class="btn btn-primary btn-block">Ouvrir la conversation</a>
                     {% elseif announcement.status.value == 'available' %}
-                        <form method="post" action="{{ path('exchange_request', {id: announcement.id}) }}" class="form">
-                            <input type="hidden" name="_token" value="{{ csrf_token('exchange_request_' ~ announcement.id) }}">
-                            <label for="request-message" class="mt-0">Un petit mot pour {{ seller.username }}</label>
-                            <textarea id="request-message" name="message" rows="3" maxlength="2000" placeholder="Bonjour, est-il toujours disponible ? (facultatif)"></textarea>
+                        {{ form_start(requestForm, {attr: {class: 'form'}}) }}
+                            {{ form_label(requestForm.message, 'Un petit mot pour ' ~ seller.username, {label_attr: {class: 'mt-0'}}) }}
+                            {{ form_widget(requestForm.message) }}
                             <button type="submit" class="btn btn-accent btn-block mt-3">
                                 {{ lot ? 'Demander ce lot' : 'Demander ce livre' }}
                             </button>
-                        </form>
+                        {{ form_end(requestForm) }}
                     {% else %}
                         <p class="small muted">Cette annonce n'est plus disponible.</p>
                     {% endif %}
@@ -196,14 +195,13 @@
                     {% endif %}
 
                     {% if app.user %}
-                        <form method="post" action="{{ path('comment_add', {id: announcement.id}) }}" class="form panel panel--soft mt-5">
-                            <input type="hidden" name="_token" value="{{ csrf_token('comment_' ~ announcement.id) }}">
-                            <label for="comment-content" class="mt-0">Ta question ou ton avis</label>
-                            <textarea id="comment-content" name="content" rows="3" minlength="3" maxlength="1000" required placeholder="Par exemple : la couverture est-elle abîmée ?"></textarea>
+                        {{ form_start(commentForm, {attr: {class: 'form panel panel--soft mt-5'}}) }}
+                            {{ form_label(commentForm.content, null, {label_attr: {class: 'mt-0'}}) }}
+                            {{ form_widget(commentForm.content) }}
                             <div class="form-actions mt-3">
                                 <button type="submit" class="btn btn-primary">Publier</button>
                             </div>
-                        </form>
+                        {{ form_end(commentForm) }}
                     {% else %}
                         <p class="muted mt-4"><a href="{{ path('app_login') }}">Connecte-toi</a> pour poser une question.</p>
                     {% endif %}

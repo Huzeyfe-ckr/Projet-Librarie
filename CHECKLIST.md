@@ -34,7 +34,7 @@ Légende : 🔴 bug / sécurité · 🟠 qualité du code · 🟢 nouvelle fonct
 - [x] `composer.json` ne déclare **ni Twig, ni Form, ni Validator, ni CSRF, ni PasswordHasher**. Ils n'arrivent que par EasyAdmin, donc si tu retires EasyAdmin, tout casse. À déclarer explicitement :
   `composer require symfony/twig-bundle symfony/form symfony/validator symfony/security-csrf symfony/password-hasher symfony/asset twig/extra-bundle`
 - [ ] Le `name` et la `description` de `composer.json` sont encore ceux du squelette Symfony.
-- [x] Retirer du dépôt : `.DS_Store` et `frankenphp/Caddyfile.bak` (fait). Le dossier `..Readme/` reste à déplacer ou supprimer. Ajouter `.DS_Store` et `*.bak` à `.gitignore` :
+- [x] Retirer du dépôt : `.DS_Store` et `frankenphp/Caddyfile.bak` (fait). Le dossier `..Readme/` a été déplacé dans `docs/journal-mise-en-place.md`. Ajouter `.DS_Store` et `*.bak` à `.gitignore` :
   `git rm --cached .DS_Store frankenphp/Caddyfile.bak`
 - [ ] Beaucoup de fichiers ne sont pas commités (CommentController, ExchangeController, UserChecker, templates/exchange…). Faire des **petits commits thématiques**.
 

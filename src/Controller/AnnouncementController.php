@@ -9,6 +9,8 @@ use App\Enum\BookCondition;
 use App\Exception\AnnouncementException;
 use App\Exception\ExchangeException;
 use App\Form\BookPublicationType;
+use App\Form\CommentType;
+use App\Form\ExchangeRequestType;
 use App\Model\AnnouncementSearch;
 use App\Repository\AnnouncementRepository;
 use App\Repository\BookRepository;
@@ -86,6 +88,13 @@ class AnnouncementController extends AbstractController
             'myExchange' => $myExchange,
             // livres de l'annonce déjà dans la wishlist de l'utilisateur (cœur plein)
             'wishlisted' => $user instanceof User ? $wishlists->findBookIdsForUser($user, $items) : [],
+            // Formulaires affichés ici mais traités par leurs propres routes (CommentController, ExchangeController)
+            'commentForm' => $this->createForm(CommentType::class, null, [
+                'action' => $this->generateUrl('comment_add', ['id' => $announcement->getId()]),
+            ]),
+            'requestForm' => $this->createForm(ExchangeRequestType::class, null, [
+                'action' => $this->generateUrl('exchange_request', ['id' => $announcement->getId()]),
+            ]),
         ]);
     }
 

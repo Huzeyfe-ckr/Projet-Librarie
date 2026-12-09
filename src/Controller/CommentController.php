@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Comment;
 use App\Entity\User;
+use App\Form\CommentType;
 use App\Repository\AnnouncementRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -38,20 +39,17 @@ class CommentController extends AbstractController
             return $back;
         }
 
-        if (!$this->isCsrfTokenValid('comment_'.$id, $request->request->getString('_token'))) {
-            $this->addFlash('error', 'Session expirée, réessaie.');
+        // Le composant Form vérifie le jeton CSRF et les contraintes de CommentType (3 à 1000 caractères)
+        $form = $this->createForm(CommentType::class);
+        $form->handleRequest($request);
+
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            $this->addFlash('error', $form->isSubmitted() ? $form->getErrors(true)->current()->getMessage() : 'Session expirée, réessaie.');
 
             return $back;
         }
 
-        $content = trim($request->request->getString('content'));
-        $length = mb_strlen($content);
-
-        if ($length < 3 || $length > 1000) {
-            $this->addFlash('error', 'Ton avis doit faire entre 3 et 1000 caractères.');
-
-            return $back;
-        }
+        $content = (string) $form->get('content')->getData();
 
         $comment = (new Comment())
             ->setAnnouncement($announcement)

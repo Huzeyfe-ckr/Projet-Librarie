@@ -38,7 +38,7 @@ final class CommentTest extends WebTestCase
         $crawler = $this->client->request('GET', $this->showUrl());
 
         $this->client->submit($crawler->filter('#comments form')->form([
-            'content' => '  La couverture est-elle abîmée ?  ',
+            'comment[content]' => '  La couverture est-elle abîmée ?  ',
         ]));
 
         self::assertResponseRedirects($this->showUrl().'#comments');
@@ -61,7 +61,7 @@ final class CommentTest extends WebTestCase
         self::assertSelectorTextContains('#comments', 'Connecte-toi');
 
         // Même en forgeant la requête : redirection vers la connexion, rien n'est enregistré
-        $this->client->request('POST', $this->commentUrl(), ['content' => 'Bonjour', '_token' => 'x']);
+        $this->client->request('POST', $this->commentUrl(), ['comment' => ['content' => 'Bonjour', '_token' => 'x']]);
         self::assertResponseRedirects('/login');
         CommentFactory::assert()->count(0);
     }
@@ -90,7 +90,7 @@ final class CommentTest extends WebTestCase
     {
         $this->client->loginUser($this->user);
 
-        $this->client->request('POST', $this->commentUrl(), ['content' => 'Message valide', '_token' => 'jeton-invalide']);
+        $this->client->request('POST', $this->commentUrl(), ['comment' => ['content' => 'Message valide', '_token' => 'jeton-invalide']]);
 
         CommentFactory::assert()->count(0);
         $this->client->followRedirect();
@@ -114,7 +114,7 @@ final class CommentTest extends WebTestCase
         $hidden = AnnouncementFactory::new()->inactive()->create();
         $this->client->loginUser($this->user);
 
-        $this->client->request('POST', '/announcements/'.$hidden->getId().'/comments', ['content' => 'Bonjour', '_token' => 'x']);
+        $this->client->request('POST', '/announcements/'.$hidden->getId().'/comments', ['comment' => ['content' => 'Bonjour', '_token' => 'x']]);
 
         self::assertResponseStatusCodeSame(404);
         CommentFactory::assert()->count(0);
@@ -152,7 +152,7 @@ final class CommentTest extends WebTestCase
     private function post(string $content): void
     {
         $crawler = $this->client->request('GET', $this->showUrl());
-        $this->client->submit($crawler->filter('#comments form')->form(), ['content' => $content]);
+        $this->client->submit($crawler->filter('#comments form')->form(), ['comment[content]' => $content]);
     }
 
     private function showUrl(): string
