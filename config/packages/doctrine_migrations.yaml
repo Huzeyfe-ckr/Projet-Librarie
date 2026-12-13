@@ -4,3 +4,5 @@ doctrine_migrations:
         # as migrations classes should NOT be autoloaded
         'DoctrineMigrations': '%kernel.project_dir%/migrations'
     enable_profiler: false
+    # MySQL : les migrations générées à l'avenir seront non transactionnelles (voir isTransactional() dans migrations/)
+    transactional: false

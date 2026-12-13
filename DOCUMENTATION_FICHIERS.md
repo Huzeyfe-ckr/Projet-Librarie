@@ -241,7 +241,7 @@ Docker fait tourner toute l'application dans des « conteneurs ». Tu n'as pas b
 **Contient** un script shell lancé à chaque démarrage du conteneur PHP. Il :
 1. lance `composer install` si `vendor/` est vide ;
 2. **attend que MySQL soit prêt** (jusqu'à 60 essais, une seconde d'écart) ;
-3. lance **automatiquement les migrations** Doctrine s'il y en a (`--all-or-nothing` : soit toutes passent, soit aucune) ;
+3. lance **automatiquement les migrations** Doctrine s'il y en a (sans `--all-or-nothing` : avec MySQL, chaque `CREATE`/`ALTER TABLE` valide la transaction, les migrations sont donc non transactionnelles) ;
 4. affiche « PHP app ready! », puis passe la main à la commande normale du conteneur.
 
 **Sert à :** pouvoir faire `docker compose up` sur une machine neuve et obtenir une app qui marche, base de données comprise.

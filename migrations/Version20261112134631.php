@@ -12,6 +12,13 @@ use Doctrine\Migrations\AbstractMigration;
  */
 final class Version20261112134631 extends AbstractMigration
 {
+    // MySQL valide automatiquement chaque CREATE/ALTER TABLE (commit implicite) : une transaction
+    // autour de la migration resterait ouverte pour Doctrine et casserait foundry:load-fixtures.
+    public function isTransactional(): bool
+    {
+        return false;
+    }
+
     public function getDescription(): string
     {
         return '';
