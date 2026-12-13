@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Enum\AnnouncementStatus;
 use App\Enum\ExchangeStatus;
 use App\Model\AnnouncementSearch;
+use App\Model\SearchText;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -108,14 +109,22 @@ class AnnouncementRepository extends ServiceEntityRepository
             ->setMaxResults($perPage);
 
         if ('' !== $search->term) {
-            // Le mot peut se trouver dans l'annonce ou dans l'un de ses livres (titre, auteur, ISBN)
+            // Le mot peut se trouver dans l'annonce ou dans l'un de ses livres (titre, auteur, ISBN).
+            // Pour les livres, on compare des textes normalisés (Book::$searchText) :
+            // « jk », « J. K. » ou « jkrowling » trouvent « J.K. Rowling », « etranger » trouve « L'Étranger ».
+            $normalizedTerm = SearchText::normalize($search->term);
+            $bookMatch = '' !== $normalizedTerm ? 'bt.searchText LIKE :normalizedTerm' : 'bt.title LIKE :term';
+
             $qb->andWhere($qb->expr()->orX(
                 'a.title LIKE :term',
                 'a.description LIKE :term',
-                $qb->expr()->exists($this->activeBookSubquery('bt', 'bt.title LIKE :term OR bt.author LIKE :term OR bt.isbn LIKE :term')),
+                $qb->expr()->exists($this->activeBookSubquery('bt', $bookMatch)),
             ))
-                // La valeur saisie passe uniquement par un paramètre lié : jamais dans le texte de la requête
+                // La valeur saisie passe uniquement par des paramètres liés : jamais dans le texte de la requête
                 ->setParameter('term', '%'.$search->term.'%');
+            if ('' !== $normalizedTerm) {
+                $qb->setParameter('normalizedTerm', '%'.$normalizedTerm.'%');
+            }
         }
         if (null !== $search->type) {
             $qb->andWhere('a.type = :type')->setParameter('type', $search->type);

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6a3f35fecc8c164eab7eec73eb2b0d66",
+    "content-hash": "524d5dfc0ee14d2b73b7fec63eb5aa24",
     "packages": [
         {
             "name": "composer/semver",
@@ -5683,16 +5683,16 @@
         },
         {
             "name": "symfony/string",
-            "version": "v8.1.2",
+            "version": "v8.1.14",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/string.git",
-                "reference": "286a76b7255e5cc4bf0101a0bc5388ecf1c38ccc"
+                "reference": "d3514d4f9eba62d89e6920d184de1f198a92f529"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/string/zipball/286a76b7255e5cc4bf0101a0bc5388ecf1c38ccc",
-                "reference": "286a76b7255e5cc4bf0101a0bc5388ecf1c38ccc",
+                "url": "https://api.github.com/repos/symfony/string/zipball/d3514d4f9eba62d89e6920d184de1f198a92f529",
+                "reference": "d3514d4f9eba62d89e6920d184de1f198a92f529",
                 "shasum": ""
             },
             "require": {
@@ -5749,7 +5749,7 @@
                 "utf8"
             ],
             "support": {
-                "source": "https://github.com/symfony/string/tree/v8.1.2"
+                "source": "https://github.com/symfony/string/tree/v8.1.14"
             },
             "funding": [
                 {
@@ -5769,7 +5769,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-07-28T07:35:25+00:00"
+            "time": "2026-12-09T11:01:10+00:00",
+            "published-time": "2026-12-10T12:13:13+00:00"
         },
         {
             "name": "symfony/translation",

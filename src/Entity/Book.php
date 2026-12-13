@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Enum\BookCondition;
+use App\Model\SearchText;
 use App\Repository\BookRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -33,6 +34,14 @@ class Book
     #[ORM\Column(length: 255, nullable: true)]
     #[Assert\Isbn]
     private ?string $isbn = null;
+
+    /**
+     * Titre, auteur et ISBN normalisés (voir SearchText) : la recherche ignore ainsi
+     * la casse, les accents, les espaces et la ponctuation (« jk » trouve « J.K. Rowling »).
+     * Recalculé par les setters, jamais saisi directement.
+     */
+    #[ORM\Column(length: 800, options: ['default' => ''])]
+    private string $searchText = '';
 
     #[ORM\Column(enumType: BookCondition::class)]
     #[Assert\NotNull(message: 'Indique l\'état du livre.')]
@@ -82,6 +91,7 @@ class Book
     public function setTitle(string $title): static
     {
         $this->title = $title;
+        $this->refreshSearchText();
 
         return $this;
     }
@@ -94,6 +104,7 @@ class Book
     public function setAuthor(?string $author): static
     {
         $this->author = $author;
+        $this->refreshSearchText();
 
         return $this;
     }
@@ -106,6 +117,7 @@ class Book
     public function setIsbn(?string $isbn): static
     {
         $this->isbn = $isbn;
+        $this->refreshSearchText();
 
         return $this;
     }
@@ -183,5 +195,15 @@ class Book
     public function __toString(): string
     {
         return (string) $this->title;
+    }
+
+    public function getSearchText(): string
+    {
+        return $this->searchText;
+    }
+
+    private function refreshSearchText(): void
+    {
+        $this->searchText = SearchText::normalize($this->title, $this->author, $this->isbn);
     }
 }

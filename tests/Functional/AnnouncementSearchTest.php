@@ -29,6 +29,14 @@ final class AnnouncementSearchTest extends WebTestCase
         yield 'toutes, plus récentes d\'abord' => ['/announcements', ['Polars', 'Manga', 'Pack SF']];
         yield 'mot présent seulement dans l\'auteur d\'un livre' => ['/announcements?q=Asimov', ['Pack SF']];
         yield 'mot présent dans l\'ISBN' => ['/announcements?q=9782070360536', ['Pack SF']];
+        // Recherche normalisée : ni la casse, ni les accents, ni les espaces, ni la ponctuation ne comptent
+        yield 'initiales sans les points' => ['/announcements?q=jk', ['Pack SF']];
+        yield 'initiales espacées' => ['/announcements?q=J.%20K.%20Rowling', ['Pack SF']];
+        yield 'auteur collé et en minuscules' => ['/announcements?q=jkrowling', ['Pack SF']];
+        yield 'mot sans son accent' => ['/announcements?q=millenium', ['Polars']];
+        yield 'mot avec apostrophe tapé sans' => ['/announcements?q=lecole', ['Pack SF']];
+        yield 'ISBN tapé avec des tirets' => ['/announcements?q=978-2-07-036053-6', ['Pack SF']];
+        yield 'aucun résultat' => ['/announcements?q=Tolkien', []];
         yield 'dons seulement' => ['/announcements?type=donation', ['Pack SF']];
         yield 'genre d\'un des livres' => ['/announcements?genre=Manga', ['Manga']];
         yield 'état d\'un des livres' => ['/announcements?condition=new', ['Manga']];
@@ -47,6 +55,7 @@ final class AnnouncementSearchTest extends WebTestCase
 
         $sf = AnnouncementFactory::new()->donation()->create(['title' => 'Pack SF', 'createdAt' => new \DateTimeImmutable('-3 days')]);
         BookFactory::createOne(['announcement' => $sf, 'title' => 'Fondation', 'author' => 'Isaac Asimov', 'isbn' => '9782070360536', 'genre' => 'Science-fiction', 'bookCondition' => BookCondition::Good]);
+        BookFactory::createOne(['announcement' => $sf, 'title' => 'Harry Potter à l\'école des sorciers', 'author' => 'J.K. Rowling', 'genre' => 'Fantasy', 'bookCondition' => BookCondition::Good]);
 
         $manga = AnnouncementFactory::new()->sale(4.0)->create(['title' => 'Manga', 'createdAt' => new \DateTimeImmutable('-2 days')]);
         BookFactory::createOne(['announcement' => $manga, 'title' => 'One Piece', 'author' => 'Oda', 'genre' => 'Manga', 'bookCondition' => BookCondition::New]);
