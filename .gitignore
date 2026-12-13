@@ -36,3 +36,6 @@
 /public/assets/
 /assets/vendor/
 ###< symfony/asset-mapper ###
+
+### Vidéo de présentation : trop lourde pour le dépôt (81 Mo), gardée en local
+/docs/presentation-bookshare.mp4
